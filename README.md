@@ -2,7 +2,7 @@
 
 Este projeto é uma aplicação web desenvolvida para a disciplina de Programação. O objetivo principal foi consumir uma API RESTful utilizando **HTML, CSS, JavaScript e jQuery**, realizando operações de inserção de dados, autenticação e listagem dinâmica.
 
-Além dos requisitos básicos solicitados, **fui além e implementei recursos extras de segurança, usabilidade e a descoberta de uma rota não documentada na API.**
+Além dos requisitos básicos solicitados, **implementei recursos extras de segurança, usabilidade e a descoberta de uma rota não documentada na API.**
 
 ## 🎯 Implementações Obrigatórias Realizadas
 
