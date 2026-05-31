@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxo - Mensagens Recebidas</title>
+    <link rel="shortcut icon" href="images/barco2.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/default.css" />
+    <style>
+
+      .area-tabela { padding: 0 40px 40px; margin: 0 auto; max-width: 900px;}
+      .tabela-msg { width: 100%; border-collapse: collapse; margin-top: 20px; font-family: var(--pagefont); }
+      .tabela-msg th, .tabela-msg td { border: 1px solid var(--ocher); padding: 12px; text-align: left; }
+      .tabela-msg th { background-color: var(--darkblue); color: white; }
+      .tabela-msg tr:nth-child(even) { background-color: #f9f9f9; }
+      
+
+      .btn-sair { background-color: darkred; margin-bottom: 15px; }
+      .btn-sair:hover { background-color: red; }
+      
+
+      .btn-apagar {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+      .btn-apagar:hover {
+        background-color: #a71d2a;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page">
+    <header>
+      <div id="title">
+        <img src="images/barco1.png" alt="ícone de barco" />
+        <div class="headtitle">
+          <h1>Luxo</h1>
+          <h2>Aluguel de iates</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="navmenu">
+          <li><a href="index.html">Página inicial</a></li>
+          <li><a href="aluguel.html">Aluguel</a></li>
+          <li><a href="destinos.html">Destinos</a></li>
+          <li><a href="tripulacao.html">Tripulação</a></li>
+          <li><a href="contato.html">Contato</a></li>
+          
+          <li id="menu-admin"><a href="admin.html">Admin</a></li>
+          <li id="menu-mensagens" style="display: none;"><a href="mensagens.html">Mensagens</a></li>
+          <li id="menu-sair" style="display: none;"><a href="#" id="btn-logout">Sair</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pagtitle">
+        <div class="bgtitle"></div>
+        <h2>Mensagens Recebidas</h2>
+      </div>
+
+      <div class="area-tabela">
+        
+        <table class="tabela-msg">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Mensagem</th>
+              <th style="width: 60px; text-align: center;">Ação</th>
+            </tr>
+          </thead>
+
+          <tbody id="corpoDaTabela">
+
+          </tbody>
+        </table>
+      </div>
+    </main>
+    </div>
+
+    <footer>
+      <p>© 2023 por Luxo aluguel de iates</p>
+    </footer>
+
+
+    <script src="js/jquery-3.6.4.min.js"></script>
+    <script src="js/api.js"></script>
+
+
+    <script>
+      $(document).ready(function() {
+        
+
+        if (sessionStorage.getItem('logado') !== 'true') {
+          window.location.href = "admin.html";
+          return; 
+        }
+
+
+        $('#menu-admin').hide(); 
+        $('#menu-mensagens').show(); 
+        $('#menu-sair').show(); 
+
+
+        $('#btn-logout').click(function(evento) {
+          evento.preventDefault();
+          sessionStorage.removeItem('logado'); 
+          window.location.href = "index.html"; 
+        });
+
+
+        var arrayMensagens = obterMensagens();
+        var tbody = $('#corpoDaTabela');
+
+        if (arrayMensagens.length > 0) {
+          $.each(arrayMensagens, function(index, item) {
+            var tr = $('<tr>'); 
+            
+            tr.append($('<td>').text(item.nome));
+            tr.append($('<td>').text(item.email));
+            tr.append($('<td>').text(item.mensagem));
+            
+            var botaoApagar = $('<button>').text('X').addClass('btn-apagar');
+            
+            botaoApagar.click(function() {
+              var linhaAtual = $(this).closest('tr');
+              
+              var idDaMensagem = item.id || item._id; 
+
+              if (idDaMensagem) {
+                $.ajax({
+                  url: 'https://app-p2-js-ce71c114995f.herokuapp.com/mensagens/' + idDaMensagem,
+                  method: 'DELETE',
+                  success: function(resposta) {
+                    console.log("Servidor respondeu: ", resposta);
+                    
+                    linhaAtual.fadeOut(400, function() {
+                      $(this).remove();
+                    });
+                  },
+                  error: function() {
+                    alert("Erro ao tentar excluir a mensagem na API.");
+                  }
+                });
+              } else {
+                
+                linhaAtual.fadeOut(400, function() {
+                  $(this).remove();
+                });
+              }
+            });
+
+            
+            var tdAcao = $('<td>').css('text-align', 'center').append(botaoApagar);
+            tr.append(tdAcao);
+
+            
+            tbody.append(tr);
+          });
+        } else {
+          
+          tbody.append('<tr><td colspan="4" style="text-align:center;">Nenhuma mensagem recebida ainda.</td></tr>');
+        }
+
+      });
+    </script>
+  </body>
+</html>

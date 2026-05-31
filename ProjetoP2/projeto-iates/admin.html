@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxo - Administração</title>
+    <link rel="shortcut icon" href="images/barco2.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/default.css" />
+  </head>
+
+  <body>
+    <div class="page">
+    <header>
+      <div id="title">
+        <img src="images/barco1.png" alt="ícone de barco" />
+        <div class="headtitle">
+          <h1>Luxo</h1>
+          <h2>Aluguel de iates</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="navmenu">
+          <li><a href="index.html">Página inicial</a></li>
+          <li><a href="aluguel.html">Aluguel</a></li>
+          <li><a href="destinos.html">Destinos</a></li>
+          <li><a href="tripulacao.html">Tripulação</a></li>
+          <li><a href="contato.html">Contato</a></li>
+          
+          
+          <li id="menu-admin"><a href="admin.html">Admin</a></li>
+          <li id="menu-mensagens" style="display: none;"><a href="mensagens.html">Mensagens</a></li>
+          <li id="menu-sair" style="display: none;"><a href="#" id="btn-logout">Sair</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pagtitle">
+        <div class="bgtitle"></div>
+        <h2>Acesso Restrito</h2>
+      </div>
+
+      <form id="formLogin">
+        <div class="entry">
+          <label for="emailLogin">E-mail</label>
+          <input type="email" id="emailLogin" />
+        </div>
+
+        <div class="entry">
+          <label for="senhaLogin">Senha</label>
+          <input type="password" id="senhaLogin" />
+        </div>
+      </form>
+
+      <div class="buttons">
+        <button class="button" id="btnEntrar">Entrar</button>
+      </div>
+      <br><br>
+    </main>
+    </div>
+
+    <footer>
+      <p>© 2025 por Luxo aluguel de iates</p>
+    </footer>
+
+    <script src="js/jquery-3.6.4.min.js"></script>
+    <script src="js/api.js"></script>
+
+    <script>
+      $(document).ready(function() {
+        
+        if (sessionStorage.getItem('logado') === 'true') {
+          $('#menu-admin').hide(); 
+          $('#menu-mensagens').show(); 
+          $('#menu-sair').show(); 
+        }
+
+        $('#btn-logout').click(function(evento) {
+          evento.preventDefault();
+          sessionStorage.removeItem('logado'); 
+          window.location.href = "index.html"; 
+        });
+
+        $('#btnEntrar').click(function(evento) {
+          evento.preventDefault();
+
+          var objLoginSenha = {
+            email: $('#emailLogin').val(),
+            senha: $('#senhaLogin').val()
+          };
+
+          var usuarioValido = validarUsuario(objLoginSenha);
+
+          if(usuarioValido === true) {
+            sessionStorage.setItem('logado', 'true'); 
+            window.location.href = "mensagens.html";
+          } else {
+            alert("E-mail e Senha inválidos");
+          }
+        });
+
+      });
+    </script>
+  </body>
+</html>
